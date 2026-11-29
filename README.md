@@ -26,7 +26,7 @@ App Frappe/ERPNext per la gestione della **Fatturazione Elettronica Italiana** c
 
 ```bash
 # Ottieni l'app da GitHub
-bench get-app https://github.com/Solede-SA/italian_invoice.git
+bench get-app --branch version-16 https://github.com/Solede-SA/italian_invoice.git
 
 # Installa nel sito
 bench --site [nome-sito] install-app italian_invoice
@@ -116,7 +116,7 @@ Perfetto per test senza dipendenze esterne:
 Per invio automatico al SDI:
 
 ```bash
-bench get-app https://github.com/Solede-SA/openapi.git
+bench get-app --branch version-16 https://github.com/Solede-SA/openapi.git
 bench --site [nome-sito] install-app openapi
 bench --site [nome-sito] migrate
 ```
