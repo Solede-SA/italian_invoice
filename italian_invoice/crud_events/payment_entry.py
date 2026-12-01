@@ -50,32 +50,35 @@ def adjust_allocated_amount_for_rounding(doc, method):
 		doc.set_difference_amount()
 
 
+def _residuo(doc):
+	"""L'importo della riga di arrotondamento che chiude il residuo, 0 se non c'è o se il pagamento non ha fatture
+	collegate (un acconto: vale sia per il non allocato sia per la differenza). Il residuo è unallocated_amount O
+	difference_amount (non entrambi!), con il segno che usa ERPNext (get_base_unallocated_amount, set_difference_amount)."""
+	if not doc.references:
+		return 0
+	unallocated = flt(doc.unallocated_amount)
+	if unallocated > 0:
+		# Hanno pagato di più: le righe si sommano agli incassi e si sottraggono ai pagamenti
+		return unallocated if doc.payment_type == "Pay" else -unallocated
+	# Le righe si sottraggono dalla differenza: la riga è la differenza stessa, con il suo segno
+	return flt(doc.difference_amount)
+
+
 def handle_rounding(doc, method):
 	"""
 	Gestisce l'arrotondamento automatico durante il validate.
 	Aggiunge una riga in deductions se la differenza è entro la soglia configurata.
+	Solo sui pagamenti con fatture collegate: senza, l'importo non allocato è un acconto voluto (per esempio una
+	commissione Stripe da 0,26 € che la fattura del mese chiuderà), non un arrotondamento.
 	"""
-	# DEBUG: Se il documento è già submitted, non fare nulla
-	if doc.docstatus == 1:
+	if doc.docstatus == 1 or not doc.references:
 		return
 
 	# Ottieni la soglia dalla Company
 	threshold = flt(frappe.get_value("Company", doc.company, "payment_rounding_threshold") or 0.50)
 
-	# Determina quale campo gestire: unallocated_amount O difference_amount (non entrambi!)
-	total_rounding = 0
-	deduction_sign = 0
-
-	if flt(doc.unallocated_amount) > 0:
-		# Hanno pagato di più: gestiamo unallocated_amount
-		total_rounding = flt(doc.unallocated_amount)
-		# Le deductions vengono SOMMATE a unallocated, quindi usiamo negativo per sottrarre
-		deduction_sign = -1
-	elif abs(flt(doc.difference_amount)) > 0:
-		# C'è una differenza da gestire
-		total_rounding = abs(flt(doc.difference_amount))
-		# Le deductions vengono SOTTRATTE da difference, quindi usiamo positivo per sottrarre
-		deduction_sign = 1
+	importo = _residuo(doc)
+	total_rounding = abs(importo)
 
 	if total_rounding == 0:
 		# Rimuovi eventuali righe di arrotondamento precedenti se non servono più
@@ -83,7 +86,7 @@ def handle_rounding(doc, method):
 		return
 
 	# Se la differenza è entro la soglia, applica l'arrotondamento
-	if total_rounding > 0 and total_rounding <= threshold:
+	if total_rounding <= threshold:
 		# Ottieni gli account necessari
 		rounding_account = frappe.get_value("Company", doc.company, "round_off_account")
 		default_cost_center = frappe.get_value("Company", doc.company, "cost_center")
@@ -95,7 +98,7 @@ def handle_rounding(doc, method):
 
 		# Cerca o crea la riga di deduzione per l'arrotondamento
 		rounding_row = _find_or_create_rounding_deduction(doc, rounding_account, default_cost_center)
-		rounding_row.amount = total_rounding * deduction_sign
+		rounding_row.amount = importo
 
 		# Forza il ricalcolo di unallocated_amount e difference_amount
 		doc.set_unallocated_amount()
@@ -106,7 +109,7 @@ def handle_rounding(doc, method):
 			"original_amount": doc.total_allocated_amount,
 			"rounded_amount": doc.paid_amount,
 			"difference": total_rounding,
-			"reference_invoice": (doc.references[0].reference_name if doc.references else None),
+			"reference_invoice": doc.references[0].reference_name,
 		}
 
 		# Mostra messaggio informativo all'utente
@@ -121,7 +124,7 @@ def handle_rounding(doc, method):
 			indicator="blue",
 		)
 
-	elif total_rounding > threshold:
+	else:
 		# Mostra warning se supera la soglia ma non bloccare in validate
 		frappe.msgprint(
 			_(
@@ -190,14 +193,7 @@ def validate_rounding_on_submit(doc, method):
 	if not rounding_deductions:
 		# Verifica se serve un arrotondamento
 		threshold = flt(frappe.get_value("Company", doc.company, "payment_rounding_threshold") or 0.50)
-		total_rounding = 0
-
-		if flt(doc.unallocated_amount) > 0:
-			total_rounding = flt(doc.unallocated_amount)
-		elif abs(flt(doc.difference_amount)) > 0:
-			total_rounding = abs(flt(doc.difference_amount))
-
-		if total_rounding > 0 and total_rounding <= threshold:
+		if 0 < abs(_residuo(doc)) <= threshold:
 			# Le deductions sono state rimosse! Riapplicale
 			handle_rounding(doc, method)
 
