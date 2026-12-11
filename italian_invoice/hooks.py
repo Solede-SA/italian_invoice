@@ -242,7 +242,11 @@ doc_events = {
 		"before_validate": "italian_invoice.crud_events.sales_invoice.numerazione.before_validate",
 		"before_save": "italian_invoice.crud_events.sales_invoice.before_save.execute",
 		"on_cancel": "italian_invoice.crud_events.sales_invoice.on_cancel.execute",
-		"validate": "italian_invoice.crud_events.sales_invoice.validate.execute",
+		"validate": [
+			"italian_invoice.crud_events.sales_invoice.validate.execute",
+			# Dopo execute: la lettera d'intento può aver messo N3.5 sulle righe tasse.
+			"italian_invoice.utilities.riferimento_normativo.set_riferimenti_normativi",
+		],
 		"before_submit": [
 			"italian_invoice.crud_events.sales_invoice.before_submit.execute",
 			# Numero definitivo solo dopo le validazioni: il lock sulla serie dura meno.
@@ -258,6 +262,7 @@ doc_events = {
 		"after_insert": "italian_invoice.crud_events.payment_entry.after_insert",
 	},
 	"Purchase Invoice": {
+		"validate": "italian_invoice.utilities.riferimento_normativo.set_riferimenti_normativi",
 		"on_submit": "italian_invoice.utilities.fatture_passive.on_purchase_invoice_submit",
 		"on_cancel": "italian_invoice.utilities.fatture_passive.on_purchase_invoice_cancel",
 	},

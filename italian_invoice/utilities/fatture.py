@@ -462,6 +462,11 @@ def xml_line_description(item):
 	return text[:1000].replace("<", "&lt;").replace(">", "&gt;")
 
 
+def xml_tax_exemption_law(tax):
+	"""<RiferimentoNormativo>: String100LatinType, solo Latin-1 come la descrizione di riga."""
+	return _to_latin1(tax.custom_riferimento_normativo or "")
+
+
 def is_bank_transfer(payment_term):
 	"""Termine di pagamento a bonifico (MP05): solo lì vanno le coordinate bancarie, nell'XML e nel PDF
 	(filtro Jinja del modello di stampa di solede_italia)."""
@@ -892,7 +897,7 @@ def get_invoice_summary(items, taxes, doc):
 					summary_data[key]["taxable_amount"] += item.net_amount
 					if key == "0.0":
 						summary_data[key]["tax_exemption_reason"] = tax.custom_motivo_esenzione_iva
-						summary_data[key]["tax_exemption_law"] = tax.custom_riferimento_normativo
+						summary_data[key]["tax_exemption_law"] = xml_tax_exemption_law(tax)
 
 			if summary_data.get("0.0") and tax.charge_type in [
 				"On Previous Row Total",
@@ -907,7 +912,7 @@ def get_invoice_summary(items, taxes, doc):
 						"tax_amount": 0.0,
 						"taxable_amount": tax.total,
 						"tax_exemption_reason": tax.custom_motivo_esenzione_iva,
-						"tax_exemption_law": tax.custom_riferimento_normativo,
+						"tax_exemption_law": xml_tax_exemption_law(tax),
 					},
 				)
 

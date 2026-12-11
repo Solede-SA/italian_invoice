@@ -9,6 +9,7 @@
  "field_order": [
   "codice",
   "descrizione",
+  "descrizione_fino_al_2026",
   "column_break_mlmn"
  ],
  "fields": [
@@ -25,17 +26,24 @@
    "fieldtype": "Column Break"
   },
   {
+   "description": "Riferimento normativo delle fatture con data dal 01/01/2027 (Testo unico IVA, D.Lgs. 10/2026)",
    "fieldname": "descrizione",
    "fieldtype": "Data",
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Descrizione",
    "reqd": 1
+  },
+  {
+   "description": "Riferimento normativo delle fatture con data fino al 31/12/2026 (DPR 633/72)",
+   "fieldname": "descrizione_fino_al_2026",
+   "fieldtype": "Data",
+   "label": "Descrizione fino al 31/12/2026"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-07-25 16:13:56.745042",
+ "modified": "2026-12-11 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Italian Invoice",
  "name": "Motivo esenzione IVA",

@@ -115,6 +115,17 @@ def create_default_document_types():
 	frappe.msgprint("Default document types created successfully", alert=True)
 
 
+# Testo unico IVA (D.Lgs. 19 gennaio 2026, n. 10), dal 01/01/2027: N1 e N2.1 dall'Allegato A delle specifiche
+# tecniche 1.10 della fattura elettronica, N3.5 e N6.9 dagli articoli 45 e 64 del decreto. Gli altri motivi
+# non citano articoli e non cambiano.
+DESCRIZIONI_TESTO_UNICO_IVA = {
+	"N1": "Escluse ex art. 29 del D.Lgs. 10/2026",
+	"N2.1": "non soggette ad IVA ai sensi dell'art. 2, comma 1, art. 15, artt. 17-20, art. 22 D.Lgs. 10/2026",
+	"N3.5": "Art. 45, comma 1, lettera d), D.Lgs. 10/2026",
+	"N6.9": "Art. 64, c. 6, lett. c), D.Lgs. 10/2026",
+}
+
+
 def create_default_motivi_esenzione_iva():
 	"""Create default Motivo esenzione IVA records (natura codes N1-N7)"""
 	motivi = [
@@ -149,7 +160,8 @@ def create_default_motivi_esenzione_iva():
 			frappe.get_doc({
 				"doctype": "Motivo esenzione IVA",
 				"codice": motivo["codice"],
-				"descrizione": motivo["descrizione"],
+				"descrizione": DESCRIZIONI_TESTO_UNICO_IVA.get(motivo["codice"], motivo["descrizione"]),
+				"descrizione_fino_al_2026": motivo["descrizione"],
 			}).insert(ignore_permissions=True)
 
 	frappe.db.commit()
