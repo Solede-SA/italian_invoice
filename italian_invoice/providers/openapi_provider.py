@@ -319,12 +319,14 @@ class OpenAPIProvider(SDIProvider):
 			self.logger.exception(f"Errore gestione notifica: {str(e)}")
 			return {"success": False, "message": f"Errore: {str(e)}"}
 
-	def configure_webhooks(self, company) -> dict:
+	def configure_webhooks(self, company, auth_header: str) -> dict:
 		"""
 		Configura webhook per notifiche SDI
 
 		Args:
 		    company: Documento Company
+		    auth_header: Intestazione `Authorization` che openapi.it rimanda a ogni avviso (il token
+		        dell'utente degli avvisi: openapi.api.sdi.callback.alert_auth_header)
 
 		Returns:
 		    dict: Risultato configurazione
@@ -339,7 +341,7 @@ class OpenAPIProvider(SDIProvider):
 					callback = {
 						"event": webhook.event,
 						"url": company.custom_webhook_url + webhook.url,
-						"auth_header": company.custom_auth_header,
+						"auth_header": auth_header,
 					}
 					callbacks.append(callback)
 

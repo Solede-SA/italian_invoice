@@ -82,12 +82,13 @@ class SDIProvider(ABC):
 		raise NotImplementedError
 
 	@abstractmethod
-	def configure_webhooks(self, company) -> dict:
+	def configure_webhooks(self, company, auth_header: str) -> dict:
 		"""
 		Configura webhook per notifiche SDI
 
 		Args:
 		    company: Documento Company
+		    auth_header: Intestazione `Authorization` con cui il fornitore si presenta ai nostri avvisi
 
 		Returns:
 		    dict: Risultato configurazione

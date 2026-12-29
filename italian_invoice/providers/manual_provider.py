@@ -181,12 +181,13 @@ class ManualProvider(SDIProvider):
 				"message": f"Errore registrazione notifica: {str(e)}",
 			}
 
-	def configure_webhooks(self, company) -> dict:
+	def configure_webhooks(self, company, auth_header: str) -> dict:
 		"""
 		Simula configurazione webhook
 
 		Args:
 		    company: Documento Company
+		    auth_header: Non usata: in modalità manuale nessuno ci richiama
 
 		Returns:
 		    dict: Risultato configurazione

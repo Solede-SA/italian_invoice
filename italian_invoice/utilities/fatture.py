@@ -1510,7 +1510,9 @@ def handle_sdi_webhook(endpoint, data):
 				else:
 					uuid = data.get("object_id")
 
-			if not uuid:
+			# Solo testo: una lista arriverebbe a Frappe come operatore («like», «%») e l'avviso finirebbe sulla
+			# prima transazione trovata, senza conoscerne l'UUID.
+			if not uuid or not isinstance(uuid, str):
 				frappe.throw(f"UUID non trovato nel webhook {endpoint}")
 
 			# Trova la transazione per UUID
@@ -1545,7 +1547,7 @@ def handle_sdi_webhook(endpoint, data):
 				data, "cessionario_committente.dati_anagrafici.id_fiscale_iva.id_codice"
 			)
 
-			if not partita_iva_company:
+			if not partita_iva_company or not isinstance(partita_iva_company, str):
 				frappe.throw("Partita IVA company non trovata nel webhook")
 
 			company_list = frappe.get_list("Company", filters={"tax_id": partita_iva_company})
