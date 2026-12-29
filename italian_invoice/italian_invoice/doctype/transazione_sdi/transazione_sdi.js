@@ -39,7 +39,8 @@ frappe.ui.form.on("Transazione SDI", {
                         $('<strong>').text(key + ': ').appendTo(li);
                         displayNotification(data[key], li, depth + 1);
                     } else {
-                        $('<span>').html(`<strong>${key}:</strong> ${data[key]}`).appendTo(li);
+                        // Il contenuto arriva dall'avviso: solo testo, mai HTML.
+                        $('<span>').append($('<strong>').text(`${key}:`), document.createTextNode(` ${data[key]}`)).appendTo(li);
                     }
                 }
             }

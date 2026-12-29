@@ -5,6 +5,9 @@ function format_currency(value) {
     }).format(value);
 }
 
+// Nomi, descrizioni e codici arrivano dalla fattura del fornitore: nell'HTML entrano solo come testo.
+const esc = frappe.utils.escape_html;
+
 frappe.ui.form.on("Fattura Fornitori SDI", {
     refresh(frm) {
         if (!frappe.boot.developer_mode) {
@@ -40,7 +43,7 @@ frappe.ui.form.on("Fattura Fornitori SDI", {
                                 const supplier_data = r.message.supplier_data;
                                 if (r.message.is_new) {
                                     frappe.show_alert({
-                                        message: __(`Nuovo fornitore ${supplier_data.supplier_name} creato`),
+                                        message: __(`Nuovo fornitore ${esc(supplier_data.supplier_name)} creato`),
                                         indicator: 'green'
                                     });
                                 }
@@ -92,9 +95,9 @@ function show_items_dialog(frm, supplier_data) {
                     fieldtype: 'HTML',
                     fieldname: 'supplier_info',
                     options: `<div style="margin-bottom: 10px;">
-                        <strong>Fornitore:</strong> ${supplier_data.supplier_name}
+                        <strong>Fornitore:</strong> ${esc(supplier_data.supplier_name)}
                         &nbsp;&nbsp;|&nbsp;&nbsp;
-                        <strong>P.IVA:</strong> ${supplier_data.tax_id}
+                        <strong>P.IVA:</strong> ${esc(supplier_data.tax_id)}
                     </div>`
                 }
             ];
@@ -102,17 +105,17 @@ function show_items_dialog(frm, supplier_data) {
             invoice_lines.forEach((line, idx) => {
                 const isZeroValue = parseFloat(line.prezzo_totale || 0) === 0;
                 const importo = format_currency(line.prezzo_totale);
-                const iva = line.aliquota_iva ? `${line.aliquota_iva}%` : '0%';
-                const natura = line.natura ? ` (${line.natura})` : '';
+                const iva = line.aliquota_iva ? `${esc(line.aliquota_iva)}%` : '0%';
+                const natura = line.natura ? ` (${esc(line.natura)})` : '';
                 const codice = _get_codice_articolo(line);
                 const codiceHtml = codice
-                    ? `<div style="font-size: 12px; color: #6c757d;">Cod. Art.: <code>${codice}</code></div>`
+                    ? `<div style="font-size: 12px; color: #6c757d;">Cod. Art.: <code>${esc(codice)}</code></div>`
                     : '';
 
                 const leftHtml = `
                     <div style="padding: 12px; background: #f8f9fa; border-radius: 6px; border-left: 3px solid ${isZeroValue ? '#ffc107' : '#5e64ff'}; min-height: 90px;">
                         <div style="font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #333;">
-                            ${idx + 1}. ${line.descrizione}
+                            ${idx + 1}. ${esc(line.descrizione)}
                         </div>
                         <div style="font-size: 13px; color: #495057;">
                             Importo: <strong style="color: ${isZeroValue ? '#ffc107' : '#28a745'};">${importo}</strong>
@@ -369,11 +372,11 @@ function _build_doc_table(docs, label, bill_no) {
     let rows = '';
     docs.forEach(doc => {
         rows += `<tr>
-            <td>${doc.name}</td>
+            <td>${esc(doc.name)}</td>
             <td style="text-align: right;">${format_currency(doc.grand_total)}</td>
             <td style="text-align: center;">
                 <button class="btn btn-primary btn-sm btn-create-from-doc"
-                    data-doc-name="${doc.name}" data-doctype="${label}" data-bill-no="${bill_no}">Crea Fattura</button>
+                    data-doc-name="${esc(doc.name)}" data-doctype="${label}" data-bill-no="${esc(bill_no)}">Crea Fattura</button>
             </td>
         </tr>`;
     });
