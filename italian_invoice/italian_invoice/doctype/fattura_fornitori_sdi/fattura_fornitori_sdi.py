@@ -7,8 +7,8 @@ import frappe
 from frappe.model.document import Document
 
 from italian_invoice.utilities.fatture import (
+	_get_invoice_number,
 	get_document_type_from_json,
-	get_invoice_number_from_json,
 	get_invoice_total_from_json,
 )
 
@@ -55,7 +55,7 @@ class FatturaFornitoriSDI(Document):
 		"""Estrae il numero fattura dai dati fattura"""
 		try:
 			dati = json.loads(self.dati_fattura) if isinstance(self.dati_fattura, str) else self.dati_fattura
-			return get_invoice_number_from_json(dati)
+			return _get_invoice_number(dati)
 		except Exception:
 			return None
 

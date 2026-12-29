@@ -6,6 +6,7 @@ from frappe.utils import flt, now
 @frappe.whitelist()
 def calculate_billing_gap(delivery_note_name: str):
 	"""Calcola la differenza di fatturazione per un DDT"""
+	frappe.has_permission("Delivery Note", "read", doc=delivery_note_name, throw=True)
 	dn = frappe.get_doc("Delivery Note", delivery_note_name)
 
 	if dn.docstatus != 1:

@@ -2,11 +2,13 @@ import frappe
 
 
 @frappe.whitelist()
-def get_default_bank_account(**kwargs):
+def get_default_bank_account(company: str):
+	# «select» basta: chi compila un preventivo o una fattura può scegliere il conto senza poterlo aprire
+	frappe.has_permission("Bank Account", "select", throw=True)
 	lista = frappe.get_list(
 		"Bank Account",
 		filters={
-			"company": kwargs["company"],
+			"company": company,
 			"is_default": 1,
 			"is_company_account": 1,
 		},

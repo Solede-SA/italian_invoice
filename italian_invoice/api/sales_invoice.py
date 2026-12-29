@@ -6,6 +6,7 @@ from frappe.utils import add_days, add_months, get_last_day, getdate
 @frappe.whitelist()
 def recalculate_payment_schedule(sales_invoice_name: str):
 	"""Recalculate payment schedule for submitted Sales Invoice"""
+	frappe.has_permission("Sales Invoice", "write", doc=sales_invoice_name, throw=True)
 	doc = frappe.get_doc("Sales Invoice", sales_invoice_name)
 
 	if not doc.payment_terms_template:

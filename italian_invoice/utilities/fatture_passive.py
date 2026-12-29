@@ -144,6 +144,7 @@ def create_supplier(supplier_data, company):
 def get_items_by_supplier(doctype: str, txt: str, searchfield: str, start: int, page_len: int, filters: dict):
 	"""Query per ottenere tutti gli Item, prioritizzando quelli associati al fornitore
 	tramite Item Supplier o Item Default."""
+	frappe.has_permission("Item", "select", throw=True)
 	supplier = filters.get("default_supplier")
 	if not supplier:
 		return frappe.get_list(
@@ -171,7 +172,6 @@ def get_items_by_supplier(doctype: str, txt: str, searchfield: str, start: int, 
 	)
 
 
-@frappe.whitelist()
 def save_item_supplier_mappings(mappings: str | list, supplier_name: str):
 	"""
 	Salva le associazioni fornitore-articolo nella child table Item Supplier.
@@ -238,6 +238,7 @@ def create_supplier_item(
 	Chiamata dal dialog 'Crea Nuovo Item' delle fatture passive (codice = nome, legato al fornitore) e dagli articoli
 	generici senza fornitore (codice proprio, es. «GEN-FORMAZIONE»).
 	"""
+	frappe.has_permission("Item", "create", throw=True)
 	item = frappe.get_doc(
 		{
 			"doctype": "Item",
@@ -305,6 +306,7 @@ def find_matching_items(supplier_name: str, invoice_lines: str | list):
 	Returns:
 	    dict: {numero_linea: {"item_code": "...", "expense_account": "..."}}
 	"""
+	frappe.has_permission("Item", "read", throw=True)
 	if isinstance(invoice_lines, str):
 		invoice_lines = json.loads(invoice_lines)
 
@@ -393,7 +395,6 @@ def find_matching_items(supplier_name: str, invoice_lines: str | list):
 	return matches
 
 
-@frappe.whitelist()
 def process_supplier_invoice(
 	invoice_data: str | dict,
 	fattura_fornitori_sdi: str | None = None,
@@ -425,15 +426,15 @@ def process_supplier_invoice(
 
 		# Estrai dati fattura
 		from italian_invoice.utilities.fatture import (
+			_get_supplier_vat,
 			data_ricezione,
 			get_invoice_payload,
-			get_supplier_vat_from_json,
 		)
 
 		payload = get_invoice_payload(invoice_data)
 
 		# Ottieni o crea fornitore
-		supplier_vat = get_supplier_vat_from_json(payload)
+		supplier_vat = _get_supplier_vat(payload)
 		supplier_result = get_or_create_supplier(supplier_vat, invoice_data)
 
 		if not supplier_result["success"]:
@@ -579,6 +580,8 @@ def get_open_purchase_documents_summary(supplier_vat: str):
 	Returns:
 	    dict: {"purchase_orders": [...], "purchase_receipts": [...]}
 	"""
+	# Il permesso è quello del modulo che mostra l'avviso: chi registra le fatture può non leggere gli ordini
+	frappe.has_permission("Fattura Fornitori SDI", "read", throw=True)
 	result = {"purchase_orders": [], "purchase_receipts": []}
 
 	# Trova fornitore dalla partita IVA
@@ -648,6 +651,8 @@ def create_purchase_invoice_from_document(doc_name: str, doctype: str, bill_no: 
 	Returns:
 	    Nome della Purchase Invoice creata
 	"""
+	frappe.has_permission("Purchase Invoice", "create", throw=True)
+	frappe.has_permission("Fattura Fornitori SDI", "read", doc=fattura_sdi_name, throw=True)
 	from italian_invoice.utilities.fatture import data_ricezione, get_fattura_body
 
 	if doctype == "Purchase Order":
@@ -715,7 +720,6 @@ def _get_bill_date_from_fattura_sdi(fattura_sdi):
 	return body.get("dati_generali", {}).get("dati_generali_documento", {}).get("data")
 
 
-@frappe.whitelist()
 def prepare_purchase_document_for_invoice(doc_name: str, doctype: str, bill_no: str):
 	"""
 	Popola bill_no in un PO/PR per prepararlo alla creazione della PI

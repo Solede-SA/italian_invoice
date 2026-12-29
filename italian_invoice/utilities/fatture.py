@@ -186,6 +186,12 @@ def get_fattura_body(invoice_data):
 
 @frappe.whitelist()
 def get_supplier_vat_from_json(invoice_data: str | dict | None):
+	"""La P.IVA del fornitore per il modulo della fattura ricevuta."""
+	frappe.has_permission("Fattura Fornitori SDI", "read", throw=True)
+	return _get_supplier_vat(invoice_data)
+
+
+def _get_supplier_vat(invoice_data):
 	"""Estrae la P.IVA del fornitore dal JSON"""
 	if isinstance(invoice_data, str):
 		invoice_data = json.loads(invoice_data)
@@ -196,7 +202,6 @@ def get_supplier_vat_from_json(invoice_data: str | dict | None):
 	return result
 
 
-@frappe.whitelist()
 def get_cedente_prestatore_from_json(invoice_data: str | dict | None):
 	"""Estrae i dati completi del cedente prestatore dal JSON"""
 	if isinstance(invoice_data, str):
@@ -210,6 +215,12 @@ def get_cedente_prestatore_from_json(invoice_data: str | dict | None):
 
 @frappe.whitelist()
 def get_invoice_number_from_json(invoice_data: str | dict | None):
+	"""Il numero fattura per il modulo della fattura ricevuta."""
+	frappe.has_permission("Fattura Fornitori SDI", "read", throw=True)
+	return _get_invoice_number(invoice_data)
+
+
+def _get_invoice_number(invoice_data):
 	"""Estrae il numero fattura dal JSON"""
 	if isinstance(invoice_data, str):
 		invoice_data = json.loads(invoice_data)
@@ -228,6 +239,7 @@ def get_invoice_number_from_json(invoice_data: str | dict | None):
 @frappe.whitelist()
 def get_invoice_lines_from_json(invoice_data: str | dict | None):
 	"""Estrae le linee fattura dal JSON"""
+	frappe.has_permission("Fattura Fornitori SDI", "read", throw=True)
 	if isinstance(invoice_data, str):
 		invoice_data = json.loads(invoice_data)
 
@@ -1583,7 +1595,6 @@ def handle_sdi_webhook(endpoint, data):
 		raise
 
 
-@frappe.whitelist()
 def get_xml(docname: str, doctype: str):
 	# Una bozza può avere un nome provvisorio (BOZZA-…): non deve mai arrivare allo SDI.
 	if frappe.db.get_value(doctype, docname, "docstatus") != 1:
