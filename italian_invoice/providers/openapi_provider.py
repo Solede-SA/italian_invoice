@@ -17,6 +17,12 @@ from italian_invoice.providers.base import SDIProvider
 logger = logging.getLogger("italian_invoice.openapi_provider")
 
 
+def company_token(company):
+	"""Il token di openapi.it di una Company (il documento): è un campo Password, nel documento restano solo gli
+	asterischi e il valore vero si legge da qui. None se non è impostato; se c'è e non si apre è un errore."""
+	return company.get_password("custom_open_api_token") if company.custom_open_api_token else None
+
+
 class OpenAPIProvider(SDIProvider):
 	"""Provider per servizi SDI tramite OpenAPI"""
 
@@ -54,7 +60,7 @@ class OpenAPIProvider(SDIProvider):
 			url = self.get_service_url("SDI", service_name)
 
 			headers = {
-				"Authorization": company.custom_open_api_token,
+				"Authorization": company_token(company),
 				"Content-Type": "application/xml",
 			}
 
@@ -108,7 +114,7 @@ class OpenAPIProvider(SDIProvider):
 			url += f"/{uuid}"
 
 			headers = {
-				"Authorization": company.custom_open_api_token,
+				"Authorization": company_token(company),
 				"Accept": f"application/{format}",
 			}
 
@@ -139,7 +145,7 @@ class OpenAPIProvider(SDIProvider):
 			url = self.get_service_url("SDI", f"invoices/{uuid}/status")
 
 			headers = {
-				"Authorization": company.custom_open_api_token,
+				"Authorization": company_token(company),
 			}
 
 			response = requests.get(url, headers=headers)
@@ -349,7 +355,7 @@ class OpenAPIProvider(SDIProvider):
 
 			url = self.get_service_url("SDI", "api_configurations")
 			headers = {
-				"Authorization": company.custom_open_api_token,
+				"Authorization": company_token(company),
 				"Content-Type": "application/json",
 			}
 
@@ -486,7 +492,7 @@ class OpenAPIProvider(SDIProvider):
 		fiscal_id = config.get("fiscal_id") or company.tax_id
 		base_url = self.get_service_url("SDI", f"business_registry_configurations/{fiscal_id}")
 		headers = {
-			"Authorization": company.custom_open_api_token,
+			"Authorization": company_token(company),
 			"Content-Type": "application/json",
 		}
 
@@ -516,7 +522,7 @@ class OpenAPIProvider(SDIProvider):
 
 			url = self.get_service_url("SDI", "business_registry_configurations")
 			headers = {
-				"Authorization": company.custom_open_api_token,
+				"Authorization": company_token(company),
 				"Content-Type": "application/json",
 			}
 
