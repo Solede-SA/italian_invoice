@@ -1103,32 +1103,3 @@ def get_country_name(country_code):
 	}
 
 	return country_mapping.get(country_code, "Italy")
-
-
-@frappe.whitelist()
-def check_document_type(document_type_code):
-	"""
-	Verifica il tipo di documento e avvisa se è un'autofattura
-
-	Args:
-	    document_type_code: Codice tipo documento (es. "TD01")
-
-	Returns:
-	    True se è un'autofattura, False altrimenti
-	"""
-	try:
-		doc_type = frappe.get_doc("Tipologia di documento e-Invoice", document_type_code)
-		if doc_type.tipologia == "AutoFattura":
-			frappe.msgprint(
-				f"Attenzione: Il documento {document_type_code} è un'autofattura",
-				title="Autofattura rilevata",
-				indicator="orange",
-			)
-			return True
-	except frappe.DoesNotExistError:
-		frappe.log_error(
-			f"Tipo documento {document_type_code} non trovato",
-			"Italian Invoice Passive",
-		)
-
-	return False
