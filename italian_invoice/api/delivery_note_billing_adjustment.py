@@ -4,7 +4,7 @@ from frappe.utils import flt, now
 
 
 @frappe.whitelist()
-def calculate_billing_gap(delivery_note_name):
+def calculate_billing_gap(delivery_note_name: str):
 	"""Calcola la differenza di fatturazione per un DDT"""
 	dn = frappe.get_doc("Delivery Note", delivery_note_name)
 
@@ -36,7 +36,7 @@ def calculate_billing_gap(delivery_note_name):
 
 
 @frappe.whitelist()
-def force_billing_complete(delivery_note_name, reason):
+def force_billing_complete(delivery_note_name: str, reason: str):
 	"""Forza il completamento della fatturazione per piccole differenze"""
 
 	# Verifica permessi
@@ -92,7 +92,7 @@ def force_billing_complete(delivery_note_name, reason):
 
 
 @frappe.whitelist()
-def revert_billing_adjustment(delivery_note_name):
+def revert_billing_adjustment(delivery_note_name: str):
 	"""Annulla l'aggiustamento di fatturazione"""
 
 	# Verifica permessi

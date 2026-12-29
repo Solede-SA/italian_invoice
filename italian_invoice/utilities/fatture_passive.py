@@ -141,7 +141,7 @@ def create_supplier(supplier_data, company):
 
 
 @frappe.whitelist()
-def get_items_by_supplier(doctype, txt, searchfield, start, page_len, filters):
+def get_items_by_supplier(doctype: str, txt: str, searchfield: str, start: int, page_len: int, filters: dict):
 	"""Query per ottenere tutti gli Item, prioritizzando quelli associati al fornitore
 	tramite Item Supplier o Item Default."""
 	supplier = filters.get("default_supplier")
@@ -172,7 +172,7 @@ def get_items_by_supplier(doctype, txt, searchfield, start, page_len, filters):
 
 
 @frappe.whitelist()
-def save_item_supplier_mappings(mappings, supplier_name):
+def save_item_supplier_mappings(mappings: str | list, supplier_name: str):
 	"""
 	Salva le associazioni fornitore-articolo nella child table Item Supplier.
 	Chiamata dopo che l'utente conferma il dialog con 'Ricorda associazione'.
@@ -224,7 +224,14 @@ def save_item_supplier_mappings(mappings, supplier_name):
 
 @frappe.whitelist()
 def create_supplier_item(
-	item_name, item_group, uom, expense_account, company, supplier=None, supplier_part_no=None, item_code=None
+	item_name: str,
+	item_group: str,
+	uom: str,
+	expense_account: str,
+	company: str,
+	supplier: str | None = None,
+	supplier_part_no: str | None = None,
+	item_code: str | None = None,
 ):
 	"""
 	Crea un Item di acquisto non-stock col conto di costo predefinito della società.
@@ -283,7 +290,7 @@ def _get_supplier_items(supplier_name):
 
 
 @frappe.whitelist()
-def find_matching_items(supplier_name, invoice_lines):
+def find_matching_items(supplier_name: str, invoice_lines: str | list):
 	"""
 	Cerca item matching per le righe della fattura con strategia a cascata:
 	1. codice_articolo XML → Item Supplier.supplier_part_no
@@ -388,7 +395,10 @@ def find_matching_items(supplier_name, invoice_lines):
 
 @frappe.whitelist()
 def process_supplier_invoice(
-	invoice_data, fattura_fornitori_sdi=None, item_mappings=None, remember_mappings=None
+	invoice_data: str | dict,
+	fattura_fornitori_sdi: str | None = None,
+	item_mappings: str | dict | None = None,
+	remember_mappings: str | list | None = None,
 ):
 	"""
 	Processa una fattura fornitore e crea una Purchase Invoice
@@ -559,7 +569,7 @@ def invert_sign_for_credit_note(value, is_return):
 
 
 @frappe.whitelist()
-def get_open_purchase_documents_summary(supplier_vat):
+def get_open_purchase_documents_summary(supplier_vat: str):
 	"""
 	Recupera sommario di PO/PR aperti per un fornitore (per alert nel form)
 
@@ -624,7 +634,7 @@ def get_open_purchase_documents_summary(supplier_vat):
 
 
 @frappe.whitelist()
-def create_purchase_invoice_from_document(doc_name, doctype, bill_no, fattura_sdi_name):
+def create_purchase_invoice_from_document(doc_name: str, doctype: str, bill_no: str, fattura_sdi_name: str):
 	"""
 	Crea una Purchase Invoice da un Purchase Order o Purchase Receipt,
 	applicando l'IVA dalla Fattura Fornitori SDI.
@@ -706,7 +716,7 @@ def _get_bill_date_from_fattura_sdi(fattura_sdi):
 
 
 @frappe.whitelist()
-def prepare_purchase_document_for_invoice(doc_name, doctype, bill_no):
+def prepare_purchase_document_for_invoice(doc_name: str, doctype: str, bill_no: str):
 	"""
 	Popola bill_no in un PO/PR per prepararlo alla creazione della PI
 

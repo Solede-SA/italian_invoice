@@ -4,7 +4,7 @@ from frappe.utils import add_days, add_months, get_last_day, getdate
 
 
 @frappe.whitelist()
-def recalculate_payment_schedule(sales_invoice_name):
+def recalculate_payment_schedule(sales_invoice_name: str):
 	"""Recalculate payment schedule for submitted Sales Invoice"""
 	doc = frappe.get_doc("Sales Invoice", sales_invoice_name)
 
