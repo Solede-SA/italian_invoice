@@ -332,7 +332,7 @@ class OpenAPIProvider(SDIProvider):
 		Args:
 		    company: Documento Company
 		    auth_header: Intestazione `Authorization` che openapi.it rimanda a ogni avviso (il token
-		        dell'utente degli avvisi: openapi.api.sdi.callback.alert_auth_header)
+		        dell'utente degli avvisi: openapi.api.sdi.callback.new_alert_auth_header)
 
 		Returns:
 		    dict: Risultato configurazione

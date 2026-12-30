@@ -1490,11 +1490,15 @@ def register_legal_storage_on_supplier_invoice(fattura_passiva_name, receipt):
 	}
 
 
-def handle_sdi_webhook(endpoint, data):
+def handle_sdi_webhook(endpoint, data, check_company):
 	"""
 	Router centrale per webhook SDI
 	Per customer-notification/customer_invoice/legal_storage_receipt: usa UUID per trovare la transazione esistente
 	Per supplier-invoice: identifica la company dal cessionario
+
+	`check_company(nome dell'azienda)` è il controllo di chi consegna l'avviso: viene chiamato con l'azienda a cui
+	l'avviso si riferisce, prima di toccare qualsiasi dato, e lancia un errore se chi consegna non può farlo per
+	quell'azienda. Senza, l'utente degli avvisi di un'azienda consegnerebbe avvisi anche per le altre del sito.
 	"""
 	try:
 		if endpoint in [
@@ -1537,10 +1541,13 @@ def handle_sdi_webhook(endpoint, data):
 			if not transazioni:
 				if endpoint == "legal_storage_receipt":
 					# Le ricevute di conservazione arrivano anche per il ciclo passivo.
-					fattura_passiva = frappe.db.get_value("Fattura Fornitori SDI", {"uuid": uuid}, "name")
+					fattura_passiva = frappe.db.get_value(
+						"Fattura Fornitori SDI", {"uuid": uuid}, ["name", "company"], as_dict=True
+					)
 					if fattura_passiva:
+						check_company(fattura_passiva.company)
 						return register_legal_storage_on_supplier_invoice(
-							fattura_passiva, data.get("data", data)
+							fattura_passiva.name, data.get("data", data)
 						)
 				frappe.throw(f"Transazione SDI non trovata per UUID: {uuid}")
 
@@ -1583,6 +1590,8 @@ def handle_sdi_webhook(endpoint, data):
 
 		else:
 			frappe.throw(f"Endpoint webhook non riconosciuto: {endpoint}")
+
+		check_company(company.name)
 
 		# Ottieni provider configurato per la company
 		provider = get_sdi_provider(company.name)
